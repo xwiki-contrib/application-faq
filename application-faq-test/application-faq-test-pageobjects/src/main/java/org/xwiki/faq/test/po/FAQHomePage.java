@@ -27,6 +27,8 @@ import org.xwiki.model.EntityType;
 import org.xwiki.model.reference.DocumentReference;
 import org.xwiki.model.reference.EntityReference;
 import org.xwiki.model.reference.WikiReference;
+import org.xwiki.search.test.po.SolrSearchPage;
+import org.xwiki.test.ui.po.DeletePageConfirmationPage;
 import org.xwiki.test.ui.po.LiveTableElement;
 import org.xwiki.test.ui.po.ViewPage;
 
@@ -48,6 +50,8 @@ public class FAQHomePage extends ViewPage
      */
     public static final FAQHomePage DEFAULT_FAQ_HOME_PAGE = new FAQHomePage(
         new DocumentReference(MAIN_WIKI, Arrays.asList("FAQ"), "WebHome"));
+
+    private static final String SEARCH_FORM_XPATH = "//div[contains(@class, 'search-faq')]";
 
     private EntityReference homeReference;
 
@@ -110,5 +114,54 @@ public class FAQHomePage extends ViewPage
         LiveTableElement lt = new LiveTableElement("faqs");
         lt.waitUntilReady();
         return lt;
+    }
+
+    /**
+     * Opens the edit form of a FAQ entry from the FAQ livetable.
+     *
+     * @param question the question of the FAQ entry, without the trailing question mark
+     * @return the edit page of the FAQ entry
+     * @since 8.5.0
+     */
+    public FAQEntryEditPage editFAQEntry(String question)
+    {
+        clickFAQEntryAction(question, "edit");
+        return new FAQEntryEditPage();
+    }
+
+    /**
+     * Deletes a FAQ entry from the FAQ livetable and waits until the deletion is done.
+     *
+     * @param question the question of the FAQ entry, without the trailing question mark
+     * @since 8.5.0
+     */
+    public void deleteFAQEntry(String question)
+    {
+        clickFAQEntryAction(question, "delete");
+        new DeletePageConfirmationPage().confirmDeletePage().waitUntilFinished();
+    }
+
+    /**
+     * Searches the FAQ entries of this FAQ with the "Search FAQ" form.
+     *
+     * @param text the text to search for
+     * @return the search results page
+     * @since 8.5.0
+     */
+    public SolrSearchPage searchFAQ(String text)
+    {
+        WebElement searchField = getDriver().findElement(By.xpath(SEARCH_FORM_XPATH + "//input[@name = 'text']"));
+        searchField.clear();
+        searchField.sendKeys(text);
+        getDriver().findElement(By.xpath(SEARCH_FORM_XPATH + "//input[@type = 'submit']")).click();
+        return new SolrSearchPage();
+    }
+
+    private void clickFAQEntryAction(String question, String action)
+    {
+        getFAQLiveTable();
+        getDriver().findElement(By.xpath(String.format(
+            "//tbody[@id = 'faqs-display']/tr[td//a[. = '%s?']]//a[contains(@class, 'action%s')]", question, action)))
+            .click();
     }
 }
