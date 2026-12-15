@@ -26,6 +26,8 @@ import org.junit.jupiter.api.Order;
 import org.junit.jupiter.api.Test;
 import org.xwiki.faq.test.po.FAQEntryEditPage;
 import org.xwiki.faq.test.po.FAQHomePage;
+import org.xwiki.faq.test.po.FAQMacroPage;
+import org.xwiki.model.reference.DocumentReference;
 import org.xwiki.panels.test.po.ApplicationsPanel;
 import org.xwiki.repository.test.SolrTestUtils;
 import org.xwiki.rest.model.jaxb.Object;
@@ -55,6 +57,11 @@ class FAQIT
     private static final String NESTED_QUESTION = "Nested entrée de FAQ";
 
     private static final List<String> FAQ_SPACE = List.of("FAQ");
+
+    private static final String FAQ_CLASS = "FAQCode.FAQClass";
+
+    // The FAQ created in a nested space by addFAQInNestedSpace, searched by searchFAQEntry.
+    private static FAQHomePage nestedHomePage;
 
     @BeforeAll
     static void beforeAll(TestUtils setup)
@@ -116,11 +123,16 @@ class FAQIT
         // - verify that the Translation has been applied by checking the Translated livetable column name
         // - verify that the Livetable contains our new FAQ entry
         assertTrue(homePage.getFAQLiveTable().hasRow("Question", NESTED_QUESTION + "?"));
+
+        // A FAQ needs its own search page to search its entries.
+        setup.rest().savePage(new DocumentReference("FAQSearch", homeReference.getLastSpaceReference()),
+            "{{include reference=\"FAQCode.FAQSearch\"/}}", "");
+        nestedHomePage = homePage;
     }
 
     /**
-     * Verify that searching from a FAQ home only lists the entries of that FAQ. The answers of the entries of both FAQs
-     * created by the previous tests contain the searched text.
+     * Verify that searching from each FAQ home only lists the entries of that FAQ. The answers of the entries of both
+     * FAQs created by the previous tests contain the searched text.
      */
     @Test
     @Order(3)
@@ -134,6 +146,11 @@ class FAQIT
             homePage.searchFAQ("content").getSearchResults().stream().map(SolrSearchResult::getTitle).toList();
 
         assertEquals(List.of(QUESTION + "?"), titles);
+
+        nestedHomePage.gotoPage();
+        titles = nestedHomePage.searchFAQ("content").getSearchResults().stream().map(SolrSearchResult::getTitle)
+            .toList();
+        assertEquals(List.of(NESTED_QUESTION + "?"), titles);
     }
 
     @Test
@@ -192,6 +209,38 @@ class FAQIT
         assertFalse(setup.pageExists(FAQ_SPACE, question));
         homePage.gotoPage();
         assertFalse(homePage.getFAQLiveTable().hasRow("Question", question + "?"));
+    }
+
+    /**
+     * Verify that the {@code faq} macro, called from a page that is not a FAQ home, lists only the entries matching
+     * its space and tag filter.
+     */
+    @Test
+    @Order(7)
+    void filterFAQEntriesByTag(TestUtils setup, TestReference testReference) throws Exception
+    {
+        setup.loginAsSuperAdmin();
+        DocumentReference taggedEntry = new DocumentReference("Tagged", testReference.getLastSpaceReference());
+        addFAQEntry(setup, taggedEntry, "Tagged question");
+        Object tags = setup.rest().object(taggedEntry, "XWiki.TagClass");
+        tags.getProperties().add(TestUtils.RestTestUtils.property("tags", "faqtag"));
+        setup.rest().add(tags);
+        addFAQEntry(setup, new DocumentReference("Untagged", testReference.getLastSpaceReference()),
+            "Untagged question");
+
+        String space = setup.serializeLocalReference(testReference.getLastSpaceReference());
+        setup.rest().savePage(testReference, String.format("{{faq filter=\"space=%s&tag=faqtag\"/}}", space), "");
+
+        assertTrue(FAQMacroPage.gotoPage(testReference).getFAQLiveTable()
+            .hasExactRows("Question", List.of("Tagged question?")));
+    }
+
+    private void addFAQEntry(TestUtils setup, DocumentReference reference, String question) throws Exception
+    {
+        setup.rest().savePage(reference, "", question);
+        Object entry = setup.rest().object(reference, FAQ_CLASS);
+        entry.getProperties().add(TestUtils.RestTestUtils.property("answer", "answer"));
+        setup.rest().add(entry);
     }
 
     private FAQHomePage gotoFAQHomeFromApplicationsPanel()
