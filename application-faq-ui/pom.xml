@@ -25,7 +25,7 @@
   <parent>
     <groupId>org.xwiki.contrib</groupId>
     <artifactId>application-faq</artifactId>
-    <version>8.4.2-SNAPSHOT</version>
+    <version>8.5.0-SNAPSHOT</version>
   </parent>
   <artifactId>application-faq-ui</artifactId>
   <name>FAQ - UI</name>
@@ -127,6 +127,11 @@
         <groupId>org.xwiki.commons</groupId>
         <artifactId>xwiki-commons-tool-xar-plugin</artifactId>
         <version>${commons.version}</version>
+        <configuration>
+          <contentPages>
+            <contentPage>.*/FAQ/WebHome\.xml</contentPage>
+          </contentPages>
+        </configuration>
       </plugin>
     </plugins>
   </build>
