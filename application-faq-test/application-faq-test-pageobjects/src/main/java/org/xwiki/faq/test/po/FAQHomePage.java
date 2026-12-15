@@ -21,6 +21,7 @@ package org.xwiki.faq.test.po;
 
 import java.util.Arrays;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebElement;
 import org.xwiki.model.EntityType;
 import org.xwiki.model.reference.DocumentReference;
@@ -92,9 +93,9 @@ public class FAQHomePage extends ViewPage
      */
     public FAQEntryEditPage addFAQEntry(String faqName)
     {
-        WebElement faqNameField = getDriver().findElementByName("question");
-        WebElement faqNameButton = getDriver().findElementByXPath(
-            "//div[contains(@class, 'faq-link add-faq')]//input[contains(@class, 'btn btn-success')]");
+        WebElement faqNameField = getDriver().findElement(By.name("question"));
+        WebElement faqNameButton = getDriver().findElement(By.xpath(
+            "//div[contains(@class, 'faq-link add-faq')]//input[contains(@class, 'btn btn-success')]"));
         faqNameField.clear();
         faqNameField.sendKeys(faqName);
         faqNameButton.click();
