@@ -58,7 +58,13 @@
         #set($faqPageName = $services.modelvalidation.transformName($faqPageName))
       #end
       #set ($newFAQReference = $services.model.createDocumentReference('', '', "$faqPageName"))
-      $response.sendRedirect($xwiki.getURL($newFAQReference, 'inline', "$!{request.queryString}&amp;title=${escapetool.url($question)}"))
+      #set ($editParameters = {
+        'editor': 'inline',
+        'template': 'FAQCode.FAQTemplate',
+        'parent': $request.parent,
+        'title': $question
+      })
+      $response.sendRedirect($xwiki.getURL($newFAQReference, 'edit', $escapetool.url($editParameters)))
     #end
   #end
   #set ($description = $doc.getValue("description"))
@@ -108,7 +114,6 @@
         &lt;form action="$doc.getURL()" id="newfaq" class="xformInline"&gt;
           &lt;div&gt;
             &lt;input type="hidden" name="parent" value="$parent" /&gt;
-            &lt;input type="hidden" name="template" value="FAQCode.FAQTemplate" /&gt;
             &lt;input type="hidden" name="createFAQ" value="true" /&gt;
             #if ($request.createFAQ == 'true' &amp;&amp; $stringtool.isBlank($question))
               {{error}}$services.localization.render('platform.faq.create.empty'){{/error}}
