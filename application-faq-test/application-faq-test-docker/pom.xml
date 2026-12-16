@@ -53,6 +53,13 @@
       <version>${platform.version}</version>
       <type>xar</type>
     </dependency>
+    <!-- Solr is the search engine of a standard XWiki install, the FAQ search customizes its UI -->
+    <dependency>
+      <groupId>org.xwiki.platform</groupId>
+      <artifactId>xwiki-platform-search-solr-ui</artifactId>
+      <version>${platform.version}</version>
+      <type>xar</type>
+    </dependency>
     <!-- ================================
          Test only dependencies
          ================================ -->
@@ -71,6 +78,13 @@
     <dependency>
       <groupId>org.xwiki.platform</groupId>
       <artifactId>xwiki-platform-panels-test-pageobjects</artifactId>
+      <version>${platform.version}</version>
+      <scope>test</scope>
+    </dependency>
+    <!-- Waits for the Solr indexing before searching -->
+    <dependency>
+      <groupId>org.xwiki.platform</groupId>
+      <artifactId>xwiki-platform-search-test-utils</artifactId>
       <version>${platform.version}</version>
       <scope>test</scope>
     </dependency>

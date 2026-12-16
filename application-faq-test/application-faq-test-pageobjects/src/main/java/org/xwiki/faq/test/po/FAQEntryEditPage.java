@@ -42,4 +42,13 @@ public class FAQEntryEditPage extends InlinePage
         this.answerElement.clear();
         this.answerElement.sendKeys(answer);
     }
+
+    /**
+     * @return the answer of the FAQ entry, as currently displayed in the form
+     * @since 8.5.0
+     */
+    public String getAnswer()
+    {
+        return this.answerElement.getDomProperty("value");
+    }
 }
