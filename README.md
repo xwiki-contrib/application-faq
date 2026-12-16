@@ -7,7 +7,7 @@ Questions and answer for frequently asked questions
 * [Issue Tracker](http://jira.xwiki.org/browse/FAQ)
 * Communication: [Mailing List](http://dev.xwiki.org/xwiki/bin/view/Community/MailingLists), [IRC](http://dev.xwiki.org/xwiki/bin/view/Community/IRC)
 * [Development Practices](http://dev.xwiki.org)
-* Minimal XWiki version supported: XWiki 7.4.2
+* Minimal XWiki version supported: XWiki 16.10.0
 * License: LGPL 2.1
 * Translations: N/A
 * Sonar Dashboard: N/A
